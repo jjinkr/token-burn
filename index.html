@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>토큰 소각장</title>
-<meta name="description" content="회사의 AI 토큰 사용량 압박을 45초 동안 태워 없애는 스트레스 해소 게임. 닉네임 랭킹으로 기록을 겨룹니다.">
+<meta name="description" content="회사의 AI 토큰 사용량 압박을 40초 동안 태워 없애는 스트레스 해소 게임. 닉네임 랭킹으로 기록을 겨룹니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -180,7 +180,7 @@ button{font-family:inherit;color:inherit}
   <div class="top">
     <h1><span>토큰 소각장</span></h1>
     <div class="stats">
-      <span class="chip">남은 시간<b id="time">45초</b></span>
+      <span class="chip">남은 시간<b id="time">40초</b></span>
       <span class="chip" id="comboChip">연속 소각<b id="combo">0</b></span>
       <span class="chip">최고 기록<b id="best">0</b></span>
       <button class="chip mute" id="mute" type="button" aria-pressed="true">소리 켬</button>
@@ -201,10 +201,11 @@ button{font-family:inherit;color:inherit}
 
   <section class="card" id="startCard">
     <h2>압박 메시지를 눌러서 전부 태워버리세요</h2>
-    <p>“이번 달 사용량 왜 이래요?” 같은 알림이 아래에서 계속 올라옵니다. 45초 동안 누르는 족족 토큰으로 소각됩니다.</p>
+    <p>“이번 달 사용량 왜 이래요?” 같은 알림이 아래에서 계속 올라옵니다. 40초 동안 누르는 족족 토큰으로 소각됩니다.</p>
     <ul>
-      <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙습니다.</span></li>
-      <li><b>빨간 공지</b><span>세 번 눌러야 타는 전사 공지. 대신 토큰이 큽니다.</span></li>
+      <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙고, 태울수록 전체 속도가 빨라집니다.</span></li>
+      <li><b>놓치면</b><span>위로 빠져나간 메시지 하나마다 4만 토큰이 깎이고 배수가 끊깁니다. 빨간 공지는 12만.</span></li>
+      <li><b>빨간 공지</b><span>세 번 눌러야 타는 큰 공지. 대신 토큰이 큽니다.</span></li>
       <li><b>노란 퇴근</b><span>누르면 화면의 압박 메시지를 한꺼번에 태웁니다. 아주 빨리 지나갑니다.</span></li>
       <li><b>초록 카드</b><span>좋은 소식은 누르면 안 됩니다. 누르면 50만 토큰이 깎이고 배수가 끊깁니다.</span></li>
     </ul>
@@ -248,88 +249,89 @@ button{font-family:inherit;color:inherit}
   /* 랭킹 연결 정보: Supabase 프로젝트의 Project URL과 공개용(publishable/anon) 키. 비워 두면 랭킹 없이 동작합니다. */
   const SUPABASE_URL = 'https://ecphtkcbhorrahuteqrs.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_UL8nXv6HFoOPF6tddOgCSg_5J5GHenS';
-  const QUOTA = 5000000, ROUND = 45;
+  const QUOTA = 5000000, ROUND = 40;
   const MESSAGES = [
+    ['대표님','토큰은 쓰라고 있는 겁니다'],
+    ['대표님','요금제 올렸으니까 뽑을 만큼 뽑아야죠'],
+    ['대표님','AI 안 쓰는 사람은 AI 쓰는 사람한테 대체됩니다'],
+    ['대표님','이번 달 토큰 사용량, 팀별로 정리해서 보고하세요'],
+    ['대표님','공고 올라오면 일단 AI로 제안서부터 뽑으세요'],
+    ['대표님','견적서 초안은 이제 사람이 쓰는 게 아닙니다'],
+    ['대표님','다들 한도 찰 때까지 써 본 적은 있어요?'],
+    ['대표님','촬영 없는 날은 하루 종일 AI 돌리세요'],
+    ['대표님','다른 프로덕션은 하루에 시안 백 장 뽑는답니다'],
+    ['대표님','미사용 토큰은 다음 달로 안 넘어갑니다'],
     ['팀장님','이번 달 토큰 사용량 왜 이렇게 낮아요?'],
     ['팀장님','그거 클로드한테 시켜봤어요?'],
-    ['팀장님','AI 활용 우수사례, 내일까지 한 장으로 부탁해요'],
-    ['팀장님','회의록도 AI로 쓰세요. 회의는 5분이었지만.'],
-    ['팀장님','AI 쓰는데 왜 야근해요?'],
-    ['경영지원','AI 활용률 순위표 공유드립니다 (하위 10% 표시)'],
-    ['경영지원','미사용 토큰은 다음 달로 이월되지 않습니다'],
-    ['인사팀','AI 활용도가 이번 평가에 반영됩니다'],
-    ['교육팀','프롬프트 작성 필수 교육 안내 (3시간)'],
-    ['옆팀 김대리','저희 팀은 벌써 할당량 200% 채웠어요 ㅎㅎ'],
-    ['옆자리','그냥 “안녕” 백 번 보내면 되지 않아요?'],
-    ['본부장님','우리 본부만 사용량이 꼴찌네요'],
-    ['대표님','토큰은 쓰라고 있는 겁니다'],
-    ['나 자신','뭘 시켜야 하지… 시킬 게 없는데…'],
-    ['나 자신','이 프롬프트 쓸 시간에 그냥 내가 했겠다'],
-    ['나 자신','월말인데 아직 12%밖에 못 썼다'],
-    ['알림','주간 AI 사용 리포트가 도착했습니다'],
-    ['팀장님','이번 주 토큰 얼마나 썼는지 캡처해서 올려주세요'],
-    ['팀장님','검색하지 말고 클로드한테 물어보세요'],
-    ['팀장님','점심 메뉴도 AI한테 물어보면 토큰 쓰는 거잖아요'],
-    ['팀장님','어제 사용량 0이던데, 휴가였어요?'],
-    ['대표님','AI 안 쓰는 사람은 AI 쓰는 사람한테 대체됩니다'],
-    ['대표님','요금제 올렸으니까 뽑을 만큼 뽑아야죠'],
-    ['대표님','다들 한도 찰 때까지 써 본 적은 있어요?'],
-    ['경영지원','이번 달 구독료 정산 중입니다. 사용률 낮은 계정 확인 부탁드립니다'],
-    ['옆자리','저 방금 한도 찼어요. 5시간 뒤에 풀린대요 ㅎㅎ'],
-    ['옆자리','에이전트 여러 개 돌리면 금방 채워져요'],
-    ['옆팀 김대리','저는 자는 동안에도 돌려놔요'],
-    ['나 자신','“고마워”라고 답장하는 것도 토큰인가…'],
-    ['나 자신','같은 질문을 세 번째 다시 시키는 중'],
-    ['나 자신','결과물 고치는 시간이 더 걸린다'],
-    ['알림','이번 주 사용량이 팀 평균보다 62% 낮습니다'],
-    /* 영상 제작 일 */
-    ['팀장님','콘티 컷마다 프롬프트 새로 뽑아봤어요?'],
-    ['팀장님','시안 3개 말고 30개 뽑아오세요. 어차피 AI가 하잖아요'],
-    ['팀장님','견적서 초안도 클로드한테 맡기세요'],
-    ['팀장님','제안서 쓰기 전에 AI로 기획안 다섯 버전만 뽑아봐요'],
+    ['팀장님','이번 주 사용량 캡처해서 올려주세요'],
+    ['팀장님','제안서 쓰기 전에 기획안 다섯 버전만 뽑아봐요'],
     ['팀장님','클라이언트 답장, 직접 쓰지 말고 초안 먼저 받으세요'],
-    ['팀장님','컷 9 검수 돌렸어요? 한 번 더 돌려요'],
-    ['대표님','공고 올라오면 일단 AI로 제안서부터 뽑으세요'],
-    ['대표님','수정 요청 정리는 사람이 하는 게 아닙니다'],
-    ['PD님','이미지가 콘티랑 다르게 나왔는데 프롬프트 다시 써주세요'],
-    ['PD님','레퍼런스 정리, 그것도 AI로 되죠?'],
-    ['PD님','자막 초안은 AI가 썼다고 치고 내일 오전까지요'],
-    ['옆자리','저는 컷 하나에 프롬프트 스무 번 돌렸어요'],
-    ['클라이언트','AI로 만들면 금방 되는 거 아니에요?'],
-    ['클라이언트','AI 쓰시니까 수정은 무제한이죠?'],
-    ['클라이언트','AI로 하시면 견적 좀 내려가나요?'],
-    ['나 자신','콘티대로 안 나와서 프롬프트만 40분째'],
-    ['나 자신','견적 문의 답장 하나에 토큰을 이만큼…'],
-    ['나 자신','손 여섯 개 나온 컷, 또 다시 뽑는다']
+    ['팀장님','수정 요청 정리도 AI로 체크리스트 만드세요'],
+    ['팀장님','촬영 일정표도 AI한테 짜 달라고 해요'],
+    ['팀장님','어제 사용량 0이던데, 촬영 나갔었어요?'],
+    ['팀장님','AI 쓰는데 왜 밤샘 편집이에요?'],
+    ['팀장님','회의록도 AI로 쓰세요. 회의는 5분이었지만.'],
+    ['팀장님','레퍼런스 영상 정리, AI로 표 만들어 오세요'],
+    ['피디님','콘티 컷마다 프롬프트 새로 뽑아봤어요?'],
+    ['피디님','이미지가 콘티랑 다르게 나왔어요. 프롬프트 다시요'],
+    ['피디님','시안 3개 말고 30개 뽑아오세요'],
+    ['피디님','컷 9 검수 돌렸어요? 한 번 더 돌려요'],
+    ['피디님','촬영 큐시트, AI로 뽑아서 오전까지 주세요'],
+    ['피디님','자막 초안은 AI가 썼다 치고 내일 오전까지요'],
+    ['피디님','로케이션 후보 스무 곳만 AI로 뽑아줘요'],
+    ['피디님','PPM 자료에 AI 시안 열 장만 더 넣읍시다'],
+    ['피디님','썸네일 시안 50장 뽑아서 골라요'],
+    ['피디님','클라이언트가 AI로 하면 싸지냐고 묻네요'],
+    ['피디님','손가락 여섯 개 나온 컷, 다시 뽑아주세요'],
+    ['카피님','카피 100개만 AI로 뽑아봐 주세요'],
+    ['카피님','슬로건 후보 50개 더 받아와요'],
+    ['카피님','내레이션 원고, 톤 다섯 가지로 다시 뽑아주세요'],
+    ['카피님','15초 버전, 6초 버전 카피도 AI로 뽑죠'],
+    ['카피님','제목 후보 좀 더 없어요? AI 있잖아요'],
+    ['카피님','자막 맞춤법은 AI로 한 번 돌리고 주세요'],
+    ['카피님','이 카피 AI가 쓴 티 나요. 다시 돌려봐요'],
+    ['카피님','해시태그도 AI로 30개 뽑아주세요'],
+    ['감독님','스토리보드 그림체 바꿔서 전 컷 다시 뽑죠'],
+    ['감독님','이 컷 조명 느낌 다르게 열 장만 더요'],
+    ['감독님','무드보드 세 가지 방향 더 뽑아와요'],
+    ['감독님','콘티랑 그림이 달라요. 프롬프트가 문제예요'],
+    ['감독님','인물 얼굴이 컷마다 달라요. 다시 뽑아요'],
+    ['감독님','앵글 바꿔서 한 번만 더 뽑아봅시다. 한 번만.'],
+    ['감독님','색보정 레퍼런스도 AI로 만들어 올 수 있죠?'],
+    ['감독님','BGM 방향도 AI한테 물어봐서 정리해 줘요'],
+    ['감독님','가편집 전에 AI 프리비즈 먼저 봅시다'],
+    ['감독님','최종_진짜최종 전에 시안 한 바퀴만 더 돌죠']
   ];
   const BIG = [
-    ['전사 공지','월말까지 인당 500만 토큰 필수 소진'],
-    ['전사 공지','팀별 토큰 사용량을 매주 월요일 전체 공개합니다'],
-    ['전사 공지','사용량 미달 팀은 사유서를 제출해 주세요'],
-    ['전사 공지','모든 제안서와 견적서는 AI 초안을 거쳐 주세요'],
-    ['전사 공지','이번 달 토큰왕에게 커피 쿠폰을 드립니다'],
-    ['전사 공지','금요일 오후는 전 직원 AI 활용 공유회입니다']
+    ['대표님','전 직원 공지: 월말까지 인당 500만 토큰 필수 소진'],
+    ['대표님','전 직원 공지: 팀별 토큰 사용량을 매주 월요일 공개합니다'],
+    ['대표님','전 직원 공지: 모든 제안서와 견적서는 AI 초안을 거칩니다'],
+    ['대표님','전 직원 공지: 사용량 미달자는 사유서를 냅니다'],
+    ['감독님','전 컷 재작업: 콘티 48컷 프롬프트를 처음부터 다시'],
+    ['피디님','긴급: 내일 PPM, 오늘 밤 안에 AI 시안 100장']
   ];
   /* 함정: 좋은 소식. 누르면 토큰이 깎인다. */
   const TRAPS = [
-    ['경영지원','이번 달 급여가 입금되었습니다'],
-    ['인사팀','신청하신 연차가 승인되었습니다'],
-    ['클라이언트','시안 너무 좋아요. 이대로 진행해 주세요'],
-    ['클라이언트','잔금 입금했습니다. 수고하셨어요'],
     ['대표님','오늘은 다들 일찍 들어가세요'],
+    ['대표님','이번 프로젝트 잔금 들어왔습니다. 수고했어요'],
     ['팀장님','점심은 법인카드로 먹읍시다'],
-    ['PD님','이번 컷은 수정 없이 통과입니다'],
-    ['옆자리','커피 사 왔어요. 하나 드세요'],
-    ['알림','금요일은 전사 휴무입니다']
+    ['팀장님','신청한 연차 승인했어요'],
+    ['피디님','클라이언트가 시안 그대로 가자고 합니다'],
+    ['피디님','이번 컷은 수정 없이 통과입니다'],
+    ['카피님','카피 1안으로 확정됐어요. 수정 없습니다'],
+    ['감독님','오케이, 컷! 오늘 촬영 끝'],
+    ['감독님','이 테이크 좋아요. 다음 컷 갑시다']
   ];
   const TRAP_COST = 500000;
+  const MISS_COST = 40000;   /* 놓친 메시지 1건당 감점. 빨간 공지는 3배 */
+  let misses = 0;
   const STAMPS = ['소각','반려','읽씹','스킵','기각','패스'];
   const RANKS = [
     [0,'소각 인턴','몸풀기는 끝났습니다. 다음 판엔 빨간 공지를 노려보세요.'],
-    [1500000,'소각 주임','손이 풀렸네요. 놓치지 않고 이어가면 배수가 3배까지 붙습니다.'],
+    [1500000,'소각 주임','손이 풀렸네요. 놓치지 않고 이어가면 배수가 2.5배까지 붙습니다.'],
     [3500000,'소각 과장','거의 다 태웠습니다. 노란 퇴근 버튼은 화면이 꽉 찼을 때 누르면 큽니다.'],
     [5000000,'소각 본부장','할당량 달성. 이번 달은 아무도 뭐라 못 합니다.'],
-    [9000000,'전설의 소각로','할당량의 두 배 가까이 태웠습니다. 옆팀 김대리가 조용해졌습니다.']
+    [8000000,'전설의 소각로','할당량을 한참 넘겨 태웠습니다. 대표님이 조용해졌습니다.']
   ];
 
   const $ = id => document.getElementById(id);
@@ -392,13 +394,12 @@ button{font-family:inherit;color:inherit}
     }
     field.append(el);
     const w=el.offsetWidth, h=el.offsetHeight;
-    const prog = mode==='play' ? 1-timeLeft/ROUND : 0;
-    const b={
+        const b={
       el, kind, w, h,
       x: rand(8, Math.max(9, W-w-8)), y: H+6,
-      v: (kind==='gold'? 400 : kind==='big'? 85 : kind==='trap'? rand(100,140) : rand(125,170)) * (1+prog*0.75) * (mode==='play'?1:0.45),
+      v: (kind==='gold'? 400 : kind==='big'? 85 : kind==='trap'? rand(100,140) : rand(125,170)) * (mode==='play'?1:0.45),
       hp: kind==='big'?3:1,
-      val: kind==='big'? 900000 : (kind==='gold'||kind==='trap')? 0 : Math.round(rand(60,320))*1000
+      val: kind==='big'? 250000 : (kind==='gold'||kind==='trap')? 0 : Math.round(rand(20,70))*1000
     };
     const hit = e => { if(mode!=='play') return; e.preventDefault(); tap(b, e.clientX, e.clientY); };
     el.addEventListener('pointerdown', hit);
@@ -410,7 +411,9 @@ button{font-family:inherit;color:inherit}
   function place(b){ b.el.style.transform='translate('+b.x.toFixed(1)+'px,'+b.y.toFixed(1)+'px)'; }
   function remove(b){ b.dead=true; b.el.remove(); }
 
-  function mult(){ return Math.min(3, 1+Math.floor(combo/5)*0.5); }
+  function mult(){ return Math.min(2.5, 1+Math.floor(combo/6)*0.5); }
+  /* 누를수록 빨라진다: 소각 1건마다 2%씩, 최대 2.6배 */
+  function rush(){ return mode==='play' ? 1+Math.min(pops*0.02,1.6) : 1; }
 
   function tap(b, cx, cy){
     if(b.dead) return;
@@ -503,7 +506,7 @@ button{font-family:inherit;color:inherit}
   function startGame(){
     ensureAudio(); if(actx&&actx.state==='suspended'){ actx.resume().catch(()=>{}); }
     clearField();
-    score=0; combo=0; maxCombo=0; pops=0; timeLeft=ROUND;
+    score=0; combo=0; maxCombo=0; pops=0; timeLeft=ROUND; misses=0;
     spawnT=0.2; goldT=rand(9,13); bigT=rand(5,8); trapT=rand(3,5);
     mode='play';
     $('startCard').hidden=true; $('endCard').hidden=true;
@@ -517,7 +520,7 @@ button{font-family:inherit;color:inherit}
     let rk=RANKS[0]; for(const r of RANKS) if(score>=r[0]) rk=r;
     const pct=Math.floor(score/QUOTA*100);
     $('rank').textContent=rk[1];
-    $('endTitle').textContent = pct>=100 ? '할당량, 45초 만에 끝' : '수고하셨습니다';
+    $('endTitle').textContent = pct>=100 ? '할당량, 40초 만에 끝' : '수고하셨습니다';
     $('endLine').textContent=rk[2];
     $('rScore').textContent=fmt(score);
     $('rPct').textContent=pct+'%';
@@ -536,8 +539,8 @@ button{font-family:inherit;color:inherit}
       timeLeft-=dt;
       const prog=1-Math.max(0,timeLeft)/ROUND;
       spawnT-=dt; goldT-=dt; bigT-=dt; trapT-=dt;
-      if(spawnT<=0){ spawn('msg'); spawnT=0.46-prog*0.2+rand(-0.06,0.06); }
-      if(trapT<=0){ spawn('trap'); trapT=rand(2.8,5)-prog*1.2; }
+      if(spawnT<=0){ spawn('msg'); spawnT=0.46/Math.sqrt(rush())+rand(-0.05,0.05); }
+      if(trapT<=0){ spawn('trap'); trapT=rand(2.8,5)/Math.sqrt(rush()); }
       if(bigT<=0){ spawn('big'); bigT=rand(6,9); }
       if(goldT<=0){ spawn('gold'); goldT=rand(11,15); }
       if(timeLeft<=0){ timeLeft=0; endGame(); }
@@ -548,10 +551,15 @@ button{font-family:inherit;color:inherit}
     }
     for(const b of bubbles){
       if(b.dead) continue;
-      b.y-=b.v*dt; place(b);
+      b.y-=b.v*rush()*dt; place(b);
       if(b.y<-b.h-4){
         remove(b);
-        if(mode==='play' && b.kind!=='gold' && b.kind!=='trap' && combo>0){ combo=0; updateHud(); }
+        if(mode==='play' && b.kind!=='gold' && b.kind!=='trap'){
+          const cost=b.kind==='big'?MISS_COST*3:MISS_COST;
+          score=Math.max(0,score-cost); combo=0; misses++;
+          stamp(b.x+b.w/2,44,'놓침','-'+fmt(cost)); blip(120,0.12,'square');
+          updateHud();
+        }
       }
     }
     bubbles=bubbles.filter(b=>!b.dead);
