@@ -124,6 +124,18 @@ button{font-family:inherit;color:inherit}
 .card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.5}
 .card li{display:grid;grid-template-columns:76px 1fr;gap:10px;word-break:keep-all}
 .card li b{font-weight:700}
+.card .how li{grid-template-columns:70px 1fr;align-items:center;gap:12px}
+.ico{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;text-align:center}
+.mini{display:block;position:relative;width:56px;height:32px;background:var(--paper);border:2px solid var(--ink);border-radius:7px 7px 7px 2px;box-shadow:2px 2px 0 var(--ink);font-style:normal}
+.mini::before{content:"";position:absolute;left:5px;top:5px;width:13px;height:13px;border-radius:3px;background:var(--ink-soft)}
+.mini::after{content:"";position:absolute;left:23px;top:7px;width:22px;height:3px;border-radius:2px;background:var(--ink);box-shadow:0 7px 0 var(--line),-4px 14px 0 var(--line)}
+.mini.big{border-color:var(--stamp);box-shadow:2px 2px 0 var(--stamp)}
+.mini.big::before{background:var(--stamp)}
+.mini.trap{border-color:var(--done);box-shadow:2px 2px 0 var(--done)}
+.mini.trap::before{background:var(--done)}
+.mini.gold{background:var(--marker);border-radius:999px;display:grid;place-items:center;font-family:var(--display);font-size:15px;line-height:1}
+.mini.gold::before,.mini.gold::after{content:none}
+.ministamp{display:block;font-style:normal;font-family:var(--display);font-size:14px;line-height:1.5;color:var(--stamp);border:2.5px solid var(--stamp);border-radius:5px;padding:0 6px;transform:rotate(-8deg);white-space:nowrap;margin:3px 0}
 .go{
   font-family:var(--display);font-size:22px;cursor:pointer;
   background:var(--stamp);color:#fff;border:2px solid var(--ink);border-radius:8px;
@@ -202,13 +214,13 @@ button{font-family:inherit;color:inherit}
   <section class="card" id="startCard">
     <h2>압박 메시지를 눌러서 전부 태워버리세요</h2>
     <p>“이번 달 사용량 왜 이래요?” 같은 알림이 아래에서 계속 올라옵니다. 40초 동안 누르는 족족 토큰으로 소각됩니다.</p>
-    <ul>
-      <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙고, 게이지가 찰수록 전체 속도가 확 빨라집니다.</span></li>
-      <li><b>놓치면</b><span>위로 빠져나간 메시지 하나마다 4만 토큰이 깎이고 배수가 끊깁니다. 빨간 공지는 12만.</span></li>
-      <li><b>손 떼면</b><span>3초 동안 아무것도 안 누르면 10만 토큰이 깎이고, 그 뒤로 1초마다 또 깎입니다.</span></li>
-      <li><b>빨간 공지</b><span>세 번 눌러야 타는 큰 공지. 대신 토큰이 큽니다.</span></li>
-      <li><b>노란 퇴근</b><span>누르면 화면의 압박 메시지를 한꺼번에 태웁니다. 아주 빨리 지나갑니다.</span></li>
-      <li><b>초록 카드</b><span>좋은 소식은 누르면 안 됩니다. 누르면 50만 토큰이 깎이고 배수가 끊깁니다.</span></li>
+    <ul class="how">
+      <li><span class="ico"><i class="mini"></i><b>흰 카드</b></span><span>압박 메시지. 한 번 누르면 소각됩니다. 놓치지 않고 이어가면 배수가 붙고, 게이지가 찰수록 전체 속도가 확 빨라집니다.</span></li>
+      <li><span class="ico"><i class="mini big"></i><b>빨간 공지</b></span><span>세 번 눌러야 타는 큰 공지. 대신 토큰이 큽니다.</span></li>
+      <li><span class="ico"><i class="mini trap"></i><b>초록 카드</b></span><span>좋은 소식은 누르면 안 됩니다. 누르면 50만 토큰이 깎이고 배수가 끊깁니다.</span></li>
+      <li><span class="ico"><i class="mini gold">퇴근</i><b>노란 퇴근</b></span><span>누르면 화면의 압박 메시지를 한꺼번에 태웁니다. 아주 빨리 지나갑니다.</span></li>
+      <li><span class="ico"><i class="ministamp">놓침</i><b>놓치면</b></span><span>위로 빠져나간 메시지 하나마다 4만 토큰이 깎이고 배수가 끊깁니다. 빨간 공지는 12만.</span></li>
+      <li><span class="ico"><i class="ministamp">손 뗌</i><b>손 떼면</b></span><span>3초 동안 아무것도 안 누르면 10만 토큰이 깎이고, 그 뒤로 1초마다 또 깎입니다.</span></li>
     </ul>
     <div class="actions">
       <label class="nick" for="nick">닉네임<input id="nick" type="text" maxlength="12" autocomplete="nickname" placeholder="랭킹에 표시할 이름"></label>
