@@ -205,6 +205,7 @@ button{font-family:inherit;color:inherit}
     <ul>
       <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙고, 태울수록 전체 속도가 빨라집니다.</span></li>
       <li><b>놓치면</b><span>위로 빠져나간 메시지 하나마다 4만 토큰이 깎이고 배수가 끊깁니다. 빨간 공지는 12만.</span></li>
+      <li><b>손 떼면</b><span>3초 동안 아무것도 안 누르면 10만 토큰이 깎이고, 그 뒤로 1초마다 또 깎입니다.</span></li>
       <li><b>빨간 공지</b><span>세 번 눌러야 타는 큰 공지. 대신 토큰이 큽니다.</span></li>
       <li><b>노란 퇴근</b><span>누르면 화면의 압박 메시지를 한꺼번에 태웁니다. 아주 빨리 지나갑니다.</span></li>
       <li><b>초록 카드</b><span>좋은 소식은 누르면 안 됩니다. 누르면 50만 토큰이 깎이고 배수가 끊깁니다.</span></li>
@@ -327,6 +328,8 @@ button{font-family:inherit;color:inherit}
   const TRAP_COST = 500000;
   const MISS_COST = 40000;   /* 놓친 메시지 1건당 감점. 빨간 공지는 3배 */
   let misses = 0;
+  const IDLE_LIMIT = 3, IDLE_COST = 100000;   /* 3초 동안 안 누르면 감점, 이후 1초마다 다시 */
+  let idleT = 0;
   const STAMPS = ['소각','반려','읽씹','스킵','기각','패스'];
   const RANKS = [
     [0,'소각 인턴','몸풀기는 끝났습니다. 다음 판엔 빨간 공지를 노려보세요.'],
@@ -419,6 +422,7 @@ button{font-family:inherit;color:inherit}
 
   function tap(b, cx, cy){
     if(b.dead) return;
+    idleT=0;
     const r=field.getBoundingClientRect();
     const px = cx!=null ? cx-r.left : b.x+b.w/2;
     const py = cy!=null ? cy-r.top  : b.y+b.h/2;
@@ -508,7 +512,7 @@ button{font-family:inherit;color:inherit}
   function startGame(){
     ensureAudio(); if(actx&&actx.state==='suspended'){ actx.resume().catch(()=>{}); }
     clearField();
-    score=0; combo=0; maxCombo=0; pops=0; timeLeft=ROUND; misses=0;
+    score=0; combo=0; maxCombo=0; pops=0; timeLeft=ROUND; misses=0; idleT=0;
     spawnT=0.2; goldT=rand(9,13); bigT=rand(5,8); trapT=rand(3,5);
     mode='play';
     $('startCard').hidden=true; $('endCard').hidden=true;
@@ -545,6 +549,11 @@ button{font-family:inherit;color:inherit}
       if(trapT<=0){ spawn('trap'); trapT=rand(2.8,5)/Math.sqrt(rush()); }
       if(bigT<=0){ spawn('big'); bigT=rand(6,9); }
       if(goldT<=0){ spawn('gold'); goldT=rand(11,15); }
+      idleT+=dt;
+      if(idleT>=IDLE_LIMIT && timeLeft>0){
+        idleT=IDLE_LIMIT-1; score=Math.max(0,score-IDLE_COST); combo=0;
+        stamp(W/2,H/2,'손 뗌','-'+fmt(IDLE_COST)); blip(110,0.2,'square'); updateHud();
+      }
       if(timeLeft<=0){ timeLeft=0; endGame(); }
       else { $('time').textContent=Math.ceil(timeLeft)+'초'; $('timeFill').style.width=(timeLeft/ROUND*100)+'%'; }
     }else{
