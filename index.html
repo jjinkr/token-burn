@@ -89,6 +89,8 @@ button{font-family:inherit;color:inherit}
 .msg.big{border-color:var(--stamp);box-shadow:3px 3px 0 var(--stamp)}
 .msg.big .av{background:var(--stamp)}
 .msg.big .who::after{content:" · 3번 눌러야 소각";color:var(--stamp)}
+.msg.trap{border-color:var(--done);box-shadow:3px 3px 0 var(--done)}
+.msg.trap .av{background:var(--done)}
 .msg.gold{background:var(--marker);border-radius:999px;grid-template-columns:1fr;text-align:center;width:auto;padding:10px 20px}
 .msg.gold .txt{font-family:var(--display);font-size:20px;font-weight:400;white-space:nowrap}
 .msg.ghost{pointer-events:none;opacity:.45}
@@ -203,7 +205,8 @@ button{font-family:inherit;color:inherit}
     <ul>
       <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙습니다.</span></li>
       <li><b>빨간 공지</b><span>세 번 눌러야 타는 전사 공지. 대신 토큰이 큽니다.</span></li>
-      <li><b>노란 퇴근</b><span>누르면 화면의 모든 메시지를 한꺼번에 태웁니다.</span></li>
+      <li><b>노란 퇴근</b><span>누르면 화면의 압박 메시지를 한꺼번에 태웁니다. 아주 빨리 지나갑니다.</span></li>
+      <li><b>초록 카드</b><span>좋은 소식은 누르면 안 됩니다. 누르면 50만 토큰이 깎이고 배수가 끊깁니다.</span></li>
     </ul>
     <div class="actions">
       <label class="nick" for="nick">닉네임<input id="nick" type="text" maxlength="12" autocomplete="nickname" placeholder="랭킹에 표시할 이름"></label>
@@ -307,6 +310,19 @@ button{font-family:inherit;color:inherit}
     ['전사 공지','이번 달 토큰왕에게 커피 쿠폰을 드립니다'],
     ['전사 공지','금요일 오후는 전 직원 AI 활용 공유회입니다']
   ];
+  /* 함정: 좋은 소식. 누르면 토큰이 깎인다. */
+  const TRAPS = [
+    ['경영지원','이번 달 급여가 입금되었습니다'],
+    ['인사팀','신청하신 연차가 승인되었습니다'],
+    ['클라이언트','시안 너무 좋아요. 이대로 진행해 주세요'],
+    ['클라이언트','잔금 입금했습니다. 수고하셨어요'],
+    ['대표님','오늘은 다들 일찍 들어가세요'],
+    ['팀장님','점심은 법인카드로 먹읍시다'],
+    ['PD님','이번 컷은 수정 없이 통과입니다'],
+    ['옆자리','커피 사 왔어요. 하나 드세요'],
+    ['알림','금요일은 전사 휴무입니다']
+  ];
+  const TRAP_COST = 500000;
   const STAMPS = ['소각','반려','읽씹','스킵','기각','패스'];
   const RANKS = [
     [0,'소각 인턴','몸풀기는 끝났습니다. 다음 판엔 빨간 공지를 노려보세요.'],
@@ -325,7 +341,7 @@ button{font-family:inherit;color:inherit}
 
   let W=0, H=0, dpr=1;
   let mode='idle', bubbles=[], parts=[];
-  let score=0, combo=0, maxCombo=0, pops=0, timeLeft=ROUND, spawnT=0, goldT=0, bigT=0;
+  let score=0, combo=0, maxCombo=0, pops=0, timeLeft=ROUND, spawnT=0, goldT=0, bigT=0, trapT=0;
   let best=0, soundOn=true, actx=null, last=0, lastMsg=-1;
 
   function resize(){
@@ -357,13 +373,14 @@ button{font-family:inherit;color:inherit}
     let who, txt;
     if(kind==='gold'){ who=''; txt='퇴근합니다'; }
     else if(kind==='big'){ [who,txt]=pick(BIG); }
+    else if(kind==='trap'){ [who,txt]=pick(TRAPS); }
     else{
       let i; do{ i=Math.floor(Math.random()*MESSAGES.length); }while(i===lastMsg);
       lastMsg=i; [who,txt]=MESSAGES[i];
     }
     const el=document.createElement('button');
     el.type='button';
-    el.className='msg'+(kind==='big'?' big':'')+(kind==='gold'?' gold':'')+(mode!=='play'?' ghost':'');
+    el.className='msg'+(kind==='big'?' big':'')+(kind==='gold'?' gold':'')+(kind==='trap'?' trap':'')+(mode!=='play'?' ghost':'');
     if(mode!=='play') el.tabIndex=-1;
     if(kind==='gold'){
       const t=document.createElement('span'); t.className='txt'; t.textContent=txt; el.append(t);
@@ -379,9 +396,9 @@ button{font-family:inherit;color:inherit}
     const b={
       el, kind, w, h,
       x: rand(8, Math.max(9, W-w-8)), y: H+6,
-      v: (kind==='gold'? 150 : kind==='big'? 62 : rand(70,105)) * (1+prog*0.75) * (mode==='play'?1:0.45),
+      v: (kind==='gold'? 400 : kind==='big'? 85 : kind==='trap'? rand(100,140) : rand(125,170)) * (1+prog*0.75) * (mode==='play'?1:0.45),
       hp: kind==='big'?3:1,
-      val: kind==='big'? 900000 : kind==='gold'? 0 : Math.round(rand(60,320))*1000
+      val: kind==='big'? 900000 : (kind==='gold'||kind==='trap')? 0 : Math.round(rand(60,320))*1000
     };
     const hit = e => { if(mode!=='play') return; e.preventDefault(); tap(b, e.clientX, e.clientY); };
     el.addEventListener('pointerdown', hit);
@@ -400,9 +417,14 @@ button{font-family:inherit;color:inherit}
     const r=field.getBoundingClientRect();
     const px = cx!=null ? cx-r.left : b.x+b.w/2;
     const py = cy!=null ? cy-r.top  : b.y+b.h/2;
+    if(b.kind==='trap'){
+      remove(b); score=Math.max(0,score-TRAP_COST); combo=0;
+      stamp(px,py,'아차','-'+fmt(TRAP_COST)); blip(150,0.3,'sawtooth');
+      updateHud(); return;
+    }
     if(b.kind==='gold'){
       remove(b); burst(px,py,40,true); blip(520,0.35,'sawtooth');
-      const all=bubbles.filter(o=>!o.dead);
+      const all=bubbles.filter(o=>!o.dead&&o.kind!=='trap');
       all.forEach(o=>burn(o, o.x+o.w/2, o.y+o.h/2, true));
       stamp(px,py,'칼퇴', all.length+'건 일괄 소각');
       updateHud(); return;
@@ -482,7 +504,7 @@ button{font-family:inherit;color:inherit}
     ensureAudio(); if(actx&&actx.state==='suspended'){ actx.resume().catch(()=>{}); }
     clearField();
     score=0; combo=0; maxCombo=0; pops=0; timeLeft=ROUND;
-    spawnT=0.2; goldT=rand(9,13); bigT=rand(5,8);
+    spawnT=0.2; goldT=rand(9,13); bigT=rand(5,8); trapT=rand(3,5);
     mode='play';
     $('startCard').hidden=true; $('endCard').hidden=true;
     updateHud(); blip(660,0.18);
@@ -513,8 +535,9 @@ button{font-family:inherit;color:inherit}
     if(mode==='play'){
       timeLeft-=dt;
       const prog=1-Math.max(0,timeLeft)/ROUND;
-      spawnT-=dt; goldT-=dt; bigT-=dt;
-      if(spawnT<=0){ spawn('msg'); spawnT=0.62-prog*0.32+rand(-0.08,0.08); }
+      spawnT-=dt; goldT-=dt; bigT-=dt; trapT-=dt;
+      if(spawnT<=0){ spawn('msg'); spawnT=0.46-prog*0.2+rand(-0.06,0.06); }
+      if(trapT<=0){ spawn('trap'); trapT=rand(2.8,5)-prog*1.2; }
       if(bigT<=0){ spawn('big'); bigT=rand(6,9); }
       if(goldT<=0){ spawn('gold'); goldT=rand(11,15); }
       if(timeLeft<=0){ timeLeft=0; endGame(); }
@@ -528,7 +551,7 @@ button{font-family:inherit;color:inherit}
       b.y-=b.v*dt; place(b);
       if(b.y<-b.h-4){
         remove(b);
-        if(mode==='play' && b.kind!=='gold' && combo>0){ combo=0; updateHud(); }
+        if(mode==='play' && b.kind!=='gold' && b.kind!=='trap' && combo>0){ combo=0; updateHud(); }
       }
     }
     bubbles=bubbles.filter(b=>!b.dead);
