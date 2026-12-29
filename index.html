@@ -203,7 +203,7 @@ button{font-family:inherit;color:inherit}
     <h2>압박 메시지를 눌러서 전부 태워버리세요</h2>
     <p>“이번 달 사용량 왜 이래요?” 같은 알림이 아래에서 계속 올라옵니다. 40초 동안 누르는 족족 토큰으로 소각됩니다.</p>
     <ul>
-      <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙고, 태울수록 전체 속도가 빨라집니다.</span></li>
+      <li><b>흰 카드</b><span>한 번 누르면 소각. 놓치지 않고 이어가면 배수가 붙고, 게이지가 찰수록 전체 속도가 확 빨라집니다.</span></li>
       <li><b>놓치면</b><span>위로 빠져나간 메시지 하나마다 4만 토큰이 깎이고 배수가 끊깁니다. 빨간 공지는 12만.</span></li>
       <li><b>손 떼면</b><span>3초 동안 아무것도 안 누르면 10만 토큰이 깎이고, 그 뒤로 1초마다 또 깎입니다.</span></li>
       <li><b>빨간 공지</b><span>세 번 눌러야 타는 큰 공지. 대신 토큰이 큽니다.</span></li>
@@ -417,8 +417,8 @@ button{font-family:inherit;color:inherit}
   function remove(b){ b.dead=true; b.el.remove(); }
 
   function mult(){ return Math.min(2.5, 1+Math.floor(combo/6)*0.5); }
-  /* 누를수록 빨라진다: 소각 1건마다 2%씩, 최대 2.6배 */
-  function rush(){ return mode==='play' ? 1+Math.min(pops*0.02,1.6) : 1; }
+  /* 속도는 할당량 게이지를 따라간다: 빈 게이지 0.75배, 절반 1.4배, 가득 2.7배, 최대 3배 */
+  function rush(){ return mode==='play' ? Math.min(3, 0.75+1.95*Math.pow(score/QUOTA,1.5)) : 1; }
 
   function tap(b, cx, cy){
     if(b.dead) return;
